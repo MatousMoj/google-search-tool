@@ -67,8 +67,7 @@ async function search() {
     const query = document.getElementById("query").value;
 
     const response = await fetch(
-        `http://localhost:3000/search?q=${encodeURIComponent(query)}`
-    );
+        `https://google-search-tool.onrender.com/search?q=${encodeURIComponent(query)}`
 
     const data = await response.json();
 
