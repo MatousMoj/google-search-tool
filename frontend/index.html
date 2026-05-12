@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Search Tool</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #f4f4f4;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        input {
+            width: 70%;
+            padding: 12px;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 12px 18px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-left: 5px;
+        }
+
+        .result {
+            background: white;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 8px;
+        }
+
+        .result a {
+            color: blue;
+            text-decoration: none;
+        }
+
+        .result p {
+            color: #444;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Google Search Results</h1>
+
+<input type="text" id="query" placeholder="Zadej klíčové slovo">
+<button onclick="search()">Hledat</button>
+<button onclick="downloadJSON()">Stáhnout JSON</button>
+
+<div id="results"></div>
+
+<script>
+
+let latestResults = [];
+
+async function search() {
+
+    const query = document.getElementById("query").value;
+
+    const response = await fetch(
+        `http://localhost:3000/search?q=${encodeURIComponent(query)}`
+    );
+
+    const data = await response.json();
+
+    latestResults = data;
+
+    const resultsDiv = document.getElementById("results");
+
+    resultsDiv.innerHTML = "";
+
+    data.forEach(result => {
+
+        resultsDiv.innerHTML += `
+            <div class="result">
+                <h3>
+                    <a href="${result.link}" target="_blank">
+                        ${result.title}
+                    </a>
+                </h3>
+
+                <p>${result.snippet}</p>
+            </div>
+        `;
+    });
+}
+
+function downloadJSON() {
+
+    const blob = new Blob(
+        [JSON.stringify(latestResults, null, 2)],
+        { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = "results.json";
+
+    a.click();
+
+    URL.revokeObjectURL(url);
+}
+
+</script>
+
+</body>
+</html>
